@@ -1,92 +1,65 @@
 /**
- * API client (Rick and Morty)
- * - Encapsula el acceso a red para mantener `app.js` enfocado en UI/estado.
- * - Maneja errores comunes (HTTP != 200, timeouts, etc.).
+ * `api.js`
+ * Funciones sencillas para consumir la API de Rick and Morty.
+ * La idea es que `app.js` se enfoque en la interfaz y el flujo.
  */
 
-(() => {
-  const BASE_URL = "https://rickandmortyapi.com/api";
-  const episodeCache = new Map();
+var RMApi = (function () {
+  var BASE_URL = "https://rickandmortyapi.com/api";
 
   /**
-   * Hace un fetch con timeout. Útil para evitar UI "colgada".
+   * Trae JSON y maneja errores HTTP de forma simple.
    * @param {string} url
-   * @param {{ timeoutMs?: number }} [options]
+   * @returns {Promise<any>}
    */
-  async function fetchJson(url, options = {}) {
-    const { timeoutMs = 12000 } = options;
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), timeoutMs);
-
+  async function getJson(url) {
     try {
-      const res = await fetch(url, {
-        signal: controller.signal,
+      var response = await fetch(url, {
         headers: { Accept: "application/json" },
       });
 
-      let data = null;
-      try {
-        data = await res.json();
-      } catch {
-        // Si falla el parseo, dejamos `data` como null para dar error informativo.
-      }
+      var data = await response.json();
 
-      if (!res.ok) {
-        const message =
-          (data && (data.error || data.message)) ||
-          `Error HTTP ${res.status} al consultar la API.`;
-        const err = new Error(message);
-        err.status = res.status;
-        err.data = data;
-        throw err;
+      if (!response.ok) {
+        // La API a veces devuelve `{ error: "..." }` cuando no hay resultados.
+        var apiMessage = (data && (data.error || data.message)) || "Error consultando la API.";
+        throw new Error(apiMessage);
       }
 
       return data;
-    } catch (err) {
-      // Normalizamos un mensaje más amigable para la UI.
-      if (err && err.name === "AbortError") {
-        throw new Error("La solicitud tardó demasiado. Intenta nuevamente.");
-      }
-      if (err instanceof TypeError) {
-        // Navegador suele lanzar TypeError en errores de red/CORS.
+    } catch (error) {
+      // Errores típicos: sin internet o bloqueo de red.
+      if (error instanceof TypeError) {
         throw new Error("No se pudo conectar. Revisa tu conexión a internet.");
       }
-      throw err;
-    } finally {
-      clearTimeout(t);
+      throw error;
     }
   }
 
   /**
-   * Busca personajes por nombre.
-   * API: GET /character/?name=...
-   * @param {{ name?: string, page?: number }} params
+   * Busca personajes por nombre (paginado).
+   * @param {string} name
+   * @param {number} page
    */
-  async function searchCharacters({ name = "", page = 1 } = {}) {
-    const qs = new URLSearchParams();
-    if (name.trim()) qs.set("name", name.trim());
-    if (page) qs.set("page", String(page));
+  async function searchCharacters(name, page) {
+    var params = new URLSearchParams();
+    if (name && name.trim()) params.set("name", name.trim());
+    params.set("page", String(page || 1));
 
-    const url = `${BASE_URL}/character/?${qs.toString()}`;
-    return fetchJson(url);
+    var url = BASE_URL + "/character/?" + params.toString();
+    return getJson(url);
   }
 
   /**
-   * Obtiene un episodio desde su URL y lo cachea en memoria.
-   * Nota: Los personajes traen `episode` como arreglo de URLs (ej: https://.../episode/1).
+   * Obtiene un episodio a partir de su URL.
    * @param {string} episodeUrl
    */
-  async function getEpisodeByUrl(episodeUrl) {
-    if (!episodeUrl) throw new Error("URL de episodio inválida.");
-    if (episodeCache.has(episodeUrl)) return episodeCache.get(episodeUrl);
-
-    const data = await fetchJson(episodeUrl);
-    episodeCache.set(episodeUrl, data);
-    return data;
+  async function getEpisode(episodeUrl) {
+    return getJson(episodeUrl);
   }
 
-  window.RMApi = {
-    searchCharacters,
-    getEpisodeByUrl,
+  return {
+    searchCharacters: searchCharacters,
+    getEpisode: getEpisode,
   };
 })();

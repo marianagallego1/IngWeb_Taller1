@@ -1,28 +1,29 @@
 /* ==========================================================================
-   Rick and Morty — UI
-   - Enfoque: legibilidad, contraste, responsive, tarjetas y estados.
-   ========================================================================== */
+  CSS (versión sencilla para explicar)
+  - El objetivo es un diseño limpio, responsive y fácil de mantener.
+  - Usamos pocas variables y estilos directos.
+========================================================================== */
 
 :root {
+  /* Colores base */
   --bg: #0b1220;
   --panel: rgba(255, 255, 255, 0.06);
-  --panel-2: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.12);
   --text: rgba(255, 255, 255, 0.92);
   --muted: rgba(255, 255, 255, 0.72);
-  --muted-2: rgba(255, 255, 255, 0.6);
-  --border: rgba(255, 255, 255, 0.12);
-  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+
+  /* Colores para estados */
   --accent: #59d8ff;
-  --accent-2: #a9ff68;
+  --ok: #a9ff68;
   --danger: #ff6b6b;
   --warning: #ffd166;
 
+  /* Layout */
   --radius: 16px;
   --radius-sm: 12px;
   --container: 1100px;
-
-  --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial,
-    "Apple Color Emoji", "Segoe UI Emoji";
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 *,
@@ -40,9 +41,8 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--text);
-  background: radial-gradient(1000px 600px at 20% 0%, rgba(89, 216, 255, 0.18), transparent 60%),
-    radial-gradient(900px 620px at 90% 15%, rgba(169, 255, 104, 0.12), transparent 55%),
-    radial-gradient(1000px 700px at 50% 110%, rgba(255, 209, 102, 0.09), transparent 60%),
+  /* Fondo simple: color + un degradado suave */
+  background: linear-gradient(180deg, rgba(89, 216, 255, 0.08), transparent 40%),
     var(--bg);
 }
 
@@ -61,7 +61,7 @@ a {
   gap: 18px;
   padding: 18px;
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+  background: var(--panel);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
@@ -78,7 +78,8 @@ a {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(89, 216, 255, 0.3), rgba(169, 255, 104, 0.22));
+  /* Un solo degradado (más fácil de explicar) */
+  background: linear-gradient(135deg, rgba(89, 216, 255, 0.26), rgba(169, 255, 104, 0.16));
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: rgba(255, 255, 255, 0.95);
   font-weight: 800;
@@ -87,7 +88,8 @@ a {
 
 .brand__title {
   margin: 0;
-  font-size: clamp(22px, 3vw, 28px);
+  /* Tamaño fijo (simple) */
+  font-size: 26px;
   line-height: 1.1;
 }
 
@@ -134,7 +136,7 @@ a {
 
 .search__help {
   margin: 0;
-  color: var(--muted-2);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 12.5px;
 }
 
@@ -145,7 +147,8 @@ a {
   color: var(--text);
   background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
-  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  /* Transición corta y simple */
+  transition: 120ms ease;
   font-weight: 650;
 }
 
@@ -167,7 +170,7 @@ a {
 
 .btn--primary {
   border-color: rgba(89, 216, 255, 0.4);
-  background: linear-gradient(135deg, rgba(89, 216, 255, 0.22), rgba(169, 255, 104, 0.14));
+  background: rgba(89, 216, 255, 0.14);
 }
 
 .main {
@@ -236,12 +239,12 @@ a {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  /* En móvil: 1 columna */
+  grid-template-columns: 1fr;
   gap: 12px;
 }
 
 .card {
-  grid-column: span 12;
   display: grid;
   grid-template-columns: 88px 1fr;
   gap: 12px;
@@ -249,7 +252,7 @@ a {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.04);
-  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  transition: 120ms ease;
   overflow: hidden;
 }
 
@@ -314,7 +317,7 @@ a {
 .footer {
   margin-top: 16px;
   padding: 14px 2px;
-  color: var(--muted-2);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 13px;
 }
 
@@ -353,19 +356,26 @@ a {
 }
 
 @media (min-width: 640px) {
-  .card {
-    grid-column: span 6;
+  /* En pantallas medianas: 2 columnas */
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (min-width: 980px) {
-  .card {
-    grid-column: span 4;
+  /* En pantallas grandes: 3 columnas */
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (max-width: 520px) {
+  /* En pantallas pequeñas: buscador en columna */
   .search__controls {
     grid-template-columns: 1fr;
+  }
+
+  .brand__title {
+    font-size: 22px;
   }
 }
